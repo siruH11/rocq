@@ -12,8 +12,6 @@
 (* 202 219 402 523*)
 Set Implicit Arguments.
 Set Reversible Pattern Implicit.
-(* Set Printing Universes. *)
-(* Set Universe Polymorphism. *)
 
 Require Import Notations.
 Require Import Ltac.
@@ -43,24 +41,8 @@ forall (A:Type@{s;i}) (P: A -> Type@{s';j}) (P0 : sig_poly@{s s' s'' ; i j } P -
       | exist_poly  _ x y => p_exist x y
       end.
 
-Polymorphic Definition sig_rec_poly@{s s' s'' ; i j } :  
-forall (A:Type@{s;i}) (P: A -> Type@{s';j}) (P0 : sig_poly@{s s' s'' ; i j } P -> Set),
-  (forall (x : A) (p : P x), P0 (exist_poly P x p)) -> forall result_sig : sig_poly  P, P0 result_sig :=
-    fun A P P0 p_exist result_sig  =>
-      match result_sig with
-      | exist_poly  _ x y => p_exist x y
-      end.
-
 Polymorphic Definition sig2_rules_poly@{s s' s'' s'''; i j k|s''->s'''} :  
 forall (A:Type@{s;i}) (P Q : A -> Type@{s';j}) (P0 : sig2_poly@{s s' s'' ; i j }  P Q -> Type@{s''';k}),
-  (forall (x : A) (p : P x) (q: Q x), P0 (exist2_poly  P Q x p q)) -> forall result_sig2 : sig2_poly  P Q, P0 result_sig2 :=
-    fun A P Q P0 p_exist2 result_sig2  =>
-      match result_sig2 with
-      | exist2_poly  _ _ x y q => p_exist2 x y q
-      end.
-
-Polymorphic Definition sig2_rec@{s s' s'' ; i j } :  
-forall (A:Type@{s;i}) (P Q : A -> Type@{s';j}) (P0 : sig2_poly@{s s' s'' ; i j }  P Q -> Set),
   (forall (x : A) (p : P x) (q: Q x), P0 (exist2_poly  P Q x p q)) -> forall result_sig2 : sig2_poly  P Q, P0 result_sig2 :=
     fun A P Q P0 p_exist2 result_sig2  =>
       match result_sig2 with
@@ -72,12 +54,13 @@ forall (A:Type@{s;i}) (P Q : A -> Type@{s';j}) (P0 : sig2_poly@{s s' s'' ; i j }
 Definition sig := sig_poly@{Type Prop Type;_ _}.
 Definition sig_rect := sig_rules_poly@{Type Prop Type Type ; _ _ _ }.
 Definition sig_ind := sig_rules_poly@{Type Prop Type Prop ; _ _ _ }.
-Definition sig_rec := sig_rec_poly@{Type Prop Type; _ _  }.
+Definition sig_rec := sig_rules_poly@{Type Prop Type Type; _ _ Set}.
 Definition sig_sind := sig_rules_poly@{Type Prop Type SProp ; _ _ _ }.
 Definition sig2 := sig2_poly@{Type Prop Type;_ _}.
 Definition sig2_rect := sig2_rules_poly@{Type Prop Type Type ; _ _ _ }.
 Definition sig2_ind := sig2_rules_poly@{Type Prop Type Prop ; _ _ _ }.
 Definition sig2_sind := sig2_rules_poly@{Type Prop Type SProp ; _ _ _ }.
+Definition sig2_rec := sig2_rules_poly@{Type Prop Type Type ; _ _ Set }.
 Definition exist := exist_poly@{Type Prop Type; _ _}.
 Definition exist2 := exist2_poly@{Type Prop Type;_ _}.
 
@@ -95,15 +78,15 @@ Inductive sigT (A:Type) (P:A -> Type) : Type :=
 Definition sigT := sig_poly@{Type Type Type;_ _}.
 Definition sigT_rect := sig_rules_poly@{Type Type Type Type; _ _ _}.
 Definition sigT_ind := sig_rules_poly@{Type Type Type Prop ; _ _ _ }.
-Definition sigT_rec := sig_rec_poly@{Type Type Type; _ _  }.
+Definition sigT_rec := sig_rules_poly@{Type Type Type Type; _ _ Set }.
 Definition sigT_sind := sig_rules_poly@{Type Type Type SProp ; _ _ _ }.
 Definition sigT2 := sig2_poly@{Type Type Type;_ _}.
 Definition sigT2_rect := sig2_rules_poly@{Type Type Type Type; _ _ _}.
 Definition sigT2_ind := sig2_rules_poly@{Type Type Type Prop ; _ _ _ }.
 Definition sigT2_sind := sig2_rules_poly@{Type Type Type SProp ; _ _ _ }.
+Definition sigT2_rec := sig2_rules_poly@{Type Type Type Type ; _ _ Set }.
 Definition existT := exist_poly@{Type Type Type; _ _}.
 Definition existT2 := exist2_poly@{Type Type Type ;_ _}.
-
 
 Register sigT as core.sigT.type.
 Register existT as core.sigT.intro. 
