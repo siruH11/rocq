@@ -53,16 +53,16 @@ forall (A:Type@{s;i}) (P Q : A -> Type@{s';j}) (P0 : sig2_poly@{s s' s'' ; i j }
 
 Polymorphic Definition sig@{s ; i j} := sig_poly@{s Prop s;i j}.
 Polymorphic Definition sig_rules@{s s'';i j k} := sig_rules_poly@{s Prop s s''; i j k}.
-Definition sig_rect := sig_rules@{_ Type ; _ _ _ }.
-Definition sig_ind := sig_rules@{_ Prop ; _ _ _ }.
-Definition sig_rec := sig_rules@{_ Type ; _ _ Set }.
-Definition sig_sind := sig_rules@{_ SProp ; _ _ _ }.
+Polymorphic Definition sig_rect := sig_rules@{_ Type ; _ _ _ }.
+Polymorphic Definition sig_ind := sig_rules@{_ Prop ; _ _ _ }.
+Polymorphic Definition sig_rec := sig_rules@{_ Type ; _ _ Set }.
+Polymorphic Definition sig_sind := sig_rules@{_ SProp ; _ _ _ }.
 Polymorphic Definition sig2@{s ; i j} := sig2_poly@{s Prop s;i j}.
 Polymorphic Definition sig2_rules@{s s'';i j k} := sig2_rules_poly@{s Prop s s''; i j k}.
-Definition sig2_rect := sig2_rules@{_ Type ; _ _ _ }.
-Definition sig2_ind := sig2_rules@{_ Prop ; _ _ _ }.
-Definition sig2_rec := sig2_rules@{_ Type ; _ _ Set }.
-Definition sig2_sind := sig2_rules@{_ SProp ; _ _ _ }.
+Polymorphic Definition sig2_rect := sig2_rules@{_ Type ; _ _ _ }.
+Polymorphic Definition sig2_ind := sig2_rules@{_ Prop ; _ _ _ }.
+Polymorphic Definition sig2_rec := sig2_rules@{_ Type ; _ _ Set }.
+Polymorphic Definition sig2_sind := sig2_rules@{_ SProp ; _ _ _ }.
 Polymorphic Definition exist@{s ; i j} := exist_poly@{s Prop s; i j}.
 Polymorphic Definition exist2@{s ; i j} := exist2_poly@{s Prop s; i j}.
 
@@ -79,15 +79,15 @@ Inductive sigT (A:Type) (P:A -> Type) : Type :=
     existT : forall x:A, P x -> sigT P. *)
 Polymorphic Definition sigT@{s; i j} := sig_poly@{s s s;i j }.
 Polymorphic Definition sigT_rules@{s s';i j k} := sig_rules_poly@{s s s s'; i j k}.
-Definition sigT_rect := sigT_rules@{_ Type; _ _ _}.
-Definition sigT_ind := sigT_rules@{_ Prop ; _ _ _ }.
-Definition sigT_rec := sigT_rules@{_ Type; _ _ Set }.
-Definition sigT_sind := sigT_rules@{_ SProp ; _ _ _ }.
+Polymorphic Definition sigT_rect := sigT_rules@{_ Type; _ _ _}.
+Polymorphic Definition sigT_ind := sigT_rules@{_ Prop ; _ _ _ }.
+Polymorphic Definition sigT_rec := sigT_rules@{_ Type; _ _ Set }.
+Polymorphic Definition sigT_sind := sigT_rules@{_ SProp ; _ _ _ }.
 Polymorphic Definition sigT2@{s;i j} := sig2_poly@{s s s;i j}.
-Definition sigT2_rect := sigT_rules@{_ Type; _ _ _}.
-Definition sigT2_ind := sigT_rules@{_ Prop ; _ _ _ }.
-Definition sigT2_rec := sigT_rules@{_ Type; _ _ Set }.
-Definition sigT2_sind := sigT_rules@{_ SProp ; _ _ _ }.
+Polymorphic Definition sigT2_rect := sigT_rules@{_ Type; _ _ _}.
+Polymorphic Definition sigT2_ind := sigT_rules@{_ Prop ; _ _ _ }.
+Polymorphic Definition sigT2_rec := sigT_rules@{_ Type; _ _ Set }.
+Polymorphic Definition sigT2_sind := sigT_rules@{_ SProp ; _ _ _ }.
 Polymorphic Definition existT@{s;i j} := exist_poly@{s s s; i j}.
 Polymorphic Definition existT2@{s;i j} := exist2_poly@{s s s ;i j}.
 
@@ -140,26 +140,43 @@ Add Printing Let sigT2. *)
     proof of [(P a)] *)
 
 (* Set Universe Polymorphism. *)
-Section Subset_projections.
 
-  Variable A : Type.
-  Variable P : A -> Prop.
-
-  Definition proj1_sig (e:sig P) := match e with
-                                    | exist_poly _ a b => a
-                                    end.
-
-  Definition proj2_sig (e:sig P) :=
-    match e return P (proj1_sig e) with
+  Polymorphic Definition proj1_poly@{s s'; i j} (A : Type@{s;i}) (P : A->Type@{s';j}) (e: sig_poly P) :A :=
+    match e with
+    | exist_poly _ a _ => a
+    end.
+  
+  Polymorphic Definition proj2_poly@{s s'; i j} (A : Type@{s;i}) (P : A->Type@{s';j}) (e: sig_poly P) :=
+    match e return P (proj1_poly e) with
     | exist_poly _ a b => b
     end.
 
+  Polymorphic Definition sig_poly_of_sig2_poly@{s s'; i j} (A : Type@{s;i}) (P Q : A -> Type@{s';j}) (X : sig2_poly P Q) : sig_poly P
+  := exist_poly P
+           (let (a, _, _) := X in a)
+           (let (x, p, _) as s return (P (let (a, _, _) := s in a)) := X in p).
+
+  Polymorphic Definition proj3_poly@{s s'; i j} (A : Type@{s;i}) (P Q: A->Type@{s';j}) (e: sig2_poly P Q) :=
+  let (a, b, c) return Q (proj1_poly (sig_poly_of_sig2_poly e)) := e in c.
+
+  Polymorphic Definition proj1_sig := proj1_poly@{Type Prop;_ _}.
+  Polymorphic Definition proj2_sig := proj2_poly@{Type Prop;_ _}.
+  Polymorphic Definition sig_of_sig2 := sig_poly_of_sig2_poly@{Type Prop;_ _}.
+  Polymorphic Definition proj3_sig := proj3_poly@{Type Prop;_ _}.
   Register proj1_sig as core.sig.proj1.
   Register proj2_sig as core.sig.proj2.
 
-End Subset_projections.
+  Polymorphic Definition projT1 := proj1_poly@{Type Type;_ _}.
+  Polymorphic Definition projT2 := proj2_poly@{Type Type;_ _}.
+  Polymorphic Definition sigT_of_sigT2 := sig_poly_of_sig2_poly@{Type Type;_ _}.
+  Polymorphic Definition projT3 := proj3_poly@{Type Type;_ _}.
+  Register projT1 as core.sigT.proj1.
+  Register projT2 as core.sigT.proj2.
 
-
+(* Section ajout_simon.
+  Definition projT1'' := proj1_poly@{Type Type ; Set Set}.
+  Definition proj1_sig' := proj1_poly@{Type Prop ; Set _}.
+End ajout_simon. *)
 (** [sig2] of a predicate can be projected to a [sig].
 
     This allows [proj1_sig] and [proj2_sig] to be usable with [sig2].
@@ -167,11 +184,6 @@ End Subset_projections.
     The [let] statements occur in the body of the [exist] so that
     [proj1_sig] of a coerced [X : sig2 P Q] will unify with [let (a,
     _, _) := X in a] *)
-
-Definition sig_of_sig2 (A : Type) (P Q : A -> Prop) (X : sig2 P Q) : sig P
-  := exist P
-           (let (a, _, _) := X in a)
-           (let (x, p, _) as s return (P (let (a, _, _) := s in a)) := X in p).
 
 (** Projections of [sig2]
 
@@ -182,44 +194,12 @@ Definition sig_of_sig2 (A : Type) (P Q : A -> Prop) (X : sig2 P Q) : sig P
     [(proj2_sig (sig_of_sig2 y))] is the proof of [(P a)], and
     [(proj3_sig y)] is the proof of [(Q a)]. *)
 
-Section Subset_projections2.
-
-  Variable A : Type.
-  Variables P Q : A -> Prop.
-
-  Definition proj3_sig (e : sig2 P Q) :=
-    let (a, b, c) return Q (proj1_sig (sig_of_sig2 e)) := e in c.
-
-End Subset_projections2.
-
-
 (** Projections of [sigT]
 
     An element [x] of a sigma-type [{y:A & P y}] is a dependent pair
     made of an [a] of type [A] and an [h] of type [P a].  Then,
     [(projT1 x)] is the first projection and [(projT2 x)] is the
     second projection, the type of which depends on the [projT1]. *)
-
-
-
-Section Projections.
-
-  Variable A : Type.
-  Variable P : A -> Type.
-
-  Definition projT1 (x:sigT P) : A := match x with
-                                      | exist_poly _ a _ => a
-                                      end.
-
-  Definition projT2 (x:sigT P) : P (projT1 x) :=
-    match x return P (projT1 x) with
-    | exist_poly _ _ h => h
-    end.
-
-  Register projT1 as core.sigT.proj1.
-  Register projT2 as core.sigT.proj2.
-
-End Projections.
 
 Module SigTNotations.
   Notation "( x ; y )" := (existT _ x y) (at level 0, format "( x ;  '/  ' y )").
@@ -237,10 +217,6 @@ Import SigTNotations.
     [projT1] of a coerced [X : sigT2 P Q] will unify with [let (a,
     _, _) := X in a] *)
 
-Definition sigT_of_sigT2 (A : Type) (P Q : A -> Type) (X : sigT2 P Q) : sigT P
-  := existT P
-            (let (a, _, _) := X in a)
-            (let (x, p, _) as s return (P (let (a, _, _) := s in a)) := X in p).
 
 (** Projections of [sigT2]
 
@@ -250,16 +226,6 @@ Definition sigT_of_sigT2 (A : Type) (P Q : A -> Type) (X : sigT2 P Q) : sigT P
     projection, [(projT2 (sigT_of_sigT2 x))] is the second projection,
     and [(projT3 x)] is the third projection, the types of which
     depends on the [projT1]. *)
-
-Section Projections2.
-
-  Variable A : Type.
-  Variables P Q : A -> Type.
-
-  Definition projT3 (e : sigT2 P Q) :=
-    let (a, b, c) return Q (projT1 (sigT_of_sigT2 e)) := e in c.
-
-End Projections2.
 
 Local Notation "x .3" := (projT3 x) (at level 1, left associativity, format "x .3").
 
@@ -347,6 +313,24 @@ End ProdSigT.
 (** Equality of sigma types *)
 
 Import EqNotations.
+
+Set Printing All.
+
+
+
+(* GEneralisation des preuves *)
+
+(* Polymorphic Definition egal_poly@{s ; i} (C:Type@{s;i}) (x y :C) :=
+x = y. *)
+(* Polymorphic Definition proj1_poly_eq@{s s' ;i j} 
+{C :Type@{s;i}} {P : C -> Type@{s' ;j}} {u v : sig_poly P} (p : u = v) :=
+(proj1_poly u ) = (proj1_poly u). *)
+
+(* Polymorphic Definition proj1_poly_eq@{s s' ;i j} 
+{C :Type@{s;i}} {P : C -> Type@{s' ;j}} {u v : sig_poly P} (p : u = v) :=
+egal_poly (proj1_poly u ) (proj1_poly v). *)
+
+
 
 (** Equality for [sigT] *)
 Section sigT.
@@ -647,7 +631,7 @@ Global Arguments eq_exist_curried A P _ _ _ _ !p !q / .
 (** Equality for [sigT2] *)
 Section sigT2.
   (* We make [sigT_of_sigT2] a coercion so we can use [projT1], [projT2] on [sigT2] *)
-  Local Coercion sigT_of_sigT2 : sigT2 >-> sigT.
+  Local Coercion sig_poly_of_sig2_poly : sig2_poly >-> sig_poly.
   Local Coercion ex_of_ex2 : ex2 >-> ex.
   Local Unset Implicit Arguments.
   (** Projecting an equality of a pair to equality of the first components *)
@@ -810,7 +794,7 @@ Global Arguments eq_existT2_curried A P Q _ _ _ _ _ _ !p !q !r / .
 (** Equality for [sig2] *)
 Section sig2.
   (* We make [sig_of_sig2] a coercion so we can use [proj1], [proj2] on [sig2] *)
-  Local Coercion sig_of_sig2 : sig2 >-> sig.
+  Local Coercion sig_poly_of_sig2_poly : sig2_poly >-> sig_poly.
   Local Coercion ex_of_ex2 : ex2 >-> ex.
   Local Unset Implicit Arguments.
   (** Projecting an equality of a pair to equality of the first components *)
@@ -1003,15 +987,7 @@ Arguments inright {A B} _ , A [B] _.
 (* Unset Universe Polymorphism. *)
 
 (** Various forms of the axiom of choice for specifications *)
-Section ajout_simon.
 
-  Polymorphic Definition proj1_poly@{s s'; i j} (A : Type@{s;i}) (P : A->Type@{s';j}) (x: sig_poly P) :A :=
-    match x with
-    | exist_poly _ a _ => a
-    end.
-  Definition projT1'' := proj1_poly@{Type Type ; Set Set}.
-  Definition proj1_sig' := proj1_poly@{Type Prop ; Set _}.
-End ajout_simon.
 
 
 Section Choice_lemmas.
@@ -1026,7 +1002,7 @@ Section Choice_lemmas.
    (forall x:S, {y:S' | R x y}) -> {f:S -> S' | forall z:S, R z (f z)}.
   Proof.
    intro H.
-   exists (fun z => proj1_sig' (H z)).
+   exists (fun z => proj1_sig (H z)).
    intro z; destruct (H z); assumption.
   Defined.
   
@@ -1037,7 +1013,7 @@ Set Printing All.
    (forall x:S, {y:S' & R' x y}) -> {f:S -> S' & forall z:S, R' z (f z)}.
   Proof.
     intro H.
-    exists (fun z => projT1'' (H z)).
+    exists (fun z => projT1 (H z)).
     intro z; destruct (H z); assumption.
   Defined.
 
