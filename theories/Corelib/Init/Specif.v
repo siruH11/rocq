@@ -50,52 +50,49 @@ forall (A:Type@{s;i}) (P Q : A -> Type@{s';j}) (P0 : sig2_poly@{s s' s'' ; i j }
       end.
            
 (* redefinition de sig *)
-
-Abbreviation sig := sig_poly@{Type Prop Type;_ _}.
-Abbreviation sig_rect := sig_rules_poly@{Type Prop Type Type ; _ _ _ }.
-Abbreviation sig_ind := sig_rules_poly@{Type Prop Type Prop ; _ _ _ }.
-Abbreviation sig_rec := sig_rules_poly@{Type Prop Type Type; _ _ Set}.
-Abbreviation sig_sind := sig_rules_poly@{Type Prop Type SProp ; _ _ _ }.
-Abbreviation sig2 := sig2_poly@{Type Prop Type;_ _}.
-Abbreviation sig2_rect := sig2_rules_poly@{Type Prop Type Type ; _ _ _ }.
-Abbreviation sig2_ind := sig2_rules_poly@{Type Prop Type Prop ; _ _ _ }.
-Abbreviation sig2_sind := sig2_rules_poly@{Type Prop Type SProp ; _ _ _ }.
-Abbreviation sig2_rec := sig2_rules_poly@{Type Prop Type Type ; _ _ Set }.
+Polymorphic Definition sig@{s ; i j } := sig_poly@{s Prop s;i j}.
+Polymorphic Definition sig_rules@{s s'';i j k} := sig_rules_poly@{s Prop s s''; i j k}.
+Definition sig_rect := sig_rules@{_ Type ; _ _ _}.
+Definition sig_ind := sig_rules@{_ Prop ; _ _ _ }.
+Definition sig_rec := sig_rules@{_ Type ; _ Set _ }.
+Definition sig_sind := sig_rules@{_ SProp ; _ _ _ }.
+Polymorphic Definition sig2@{s ; i j} := sig2_poly@{s Prop s;i j}.
+Polymorphic Definition sig2_rules@{s s'';i j k} := sig2_rules_poly@{s Prop s s''; i j k}.
+Definition sig2_rect := sig2_rules@{_ Type ; _ _ _ }.
+Definition sig2_ind := sig2_rules@{_ Prop ; _ _ _ }.
+Definition sig2_rec := sig2_rules@{_ Type ; _ _ Set }.
+Definition sig2_sind := sig2_rules@{_ SProp ; _ _ _ }.
 Abbreviation exist := exist_poly@{Type Prop Type; _ _}.
 Abbreviation exist2 := exist2_poly@{Type Prop Type;_ _}.
 
 
-Register sig as core.sig.type.
-Register exist as core.sig.intro.
-Register sig_rect as core.sig.rect. 
+Register sig as core.sig.type. (*  probleme on ne peut pa register  un sig@{...} *)
+Register exist_poly as core.sig.intro.
+Register sig_rect as core.sig.rect.
 
 (** [(sigT A P)], or more suggestively [{x:A & (P x)}] is a Sigma-type.
     Similarly for [(sigT2 A P Q)], also written [{x:A & (P x) & (Q x)}]. *)
 
 (* #[universes(template)]*)
-Abbreviation sigT := sig_poly@{Type Type Type;_ _}.
-Abbreviation sigT_rect := sig_rules_poly@{Type Type Type Type; _ _ _}.
-Abbreviation sigT_ind := sig_rules_poly@{Type Type Type Prop ; _ _ _ }.
-Abbreviation sigT_rec := sig_rules_poly@{Type Type Type Type; _ _ Set }.
-Abbreviation sigT_sind := sig_rules_poly@{Type Type Type SProp ; _ _ _ }.
-Abbreviation sigT2 := sig2_poly@{Type Type Type;_ _}.
-Abbreviation sigT2_rect := sig2_rules_poly@{Type Type Type Type; _ _ _}.
-Abbreviation sigT2_ind := sig2_rules_poly@{Type Type Type Prop ; _ _ _ }.
-Abbreviation sigT2_sind := sig2_rules_poly@{Type Type Type SProp ; _ _ _ }.
-Abbreviation sigT2_rec := sig2_rules_poly@{Type Type Type Type ; _ _ Set }.
+Polymorphic Definition sigT@{s; i j} := sig_poly@{s s s;i j }.
+Polymorphic Definition sigT_rules@{s s';i j k} := sig_rules_poly@{s s s s'; i j k}.
+Definition sigT_rect := sigT_rules@{_ Type; _ _ _}.
+Definition sigT_ind := sigT_rules@{_ Prop ; _ _ _ }.
+Definition sigT_rec := sigT_rules@{_ Type; _ _ Set }.
+Definition sigT_sind := sigT_rules@{_ SProp ; _ _ _ }.
+Polymorphic Definition sigT2@{s;i j} := sig2_poly@{s s s;i j}.
+Polymorphic Definition sigT2_rules@{s s';i j k} := sig2_rules_poly@{s s s s'; i j k}.
+Polymorphic Definition sigT2_rect := sigT2_rules@{_ Type; _ _ _}.
+Polymorphic Definition sigT2_ind := sigT2_rules@{_ Prop ; _ _ _ }.
+Polymorphic Definition sigT2_rec := sigT2_rules@{_ Type; _ _ Set }.
+Polymorphic Definition sigT2_sind := sigT2_rules@{_ SProp ; _ _ _ }.
 Abbreviation existT := exist_poly@{Type Type Type; _ _}.
 Abbreviation existT2 := exist2_poly@{Type Type Type ;_ _}.
 
 Register sigT as core.sigT.type.
-Register existT as core.sigT.intro. 
+Register exist_poly as core.sigT.intro. 
 Register sigT_rect as core.sigT.rect.
 
-
-(* SigP is SigT for propositions *)
-Abbreviation sigP := sig_poly@{Prop Prop Prop;_ _}.
-Abbreviation sigP2 := sig2_poly@{Prop Prop Prop;_ _}.
-Abbreviation existP := exist_poly@{Prop Prop Prop; _ _}.
-Abbreviation existP2 := exist2_poly@{Prop Prop Prop ;_ _}.
 (* Notations *)
 
 Arguments sig_poly (A P)%_type.
@@ -138,27 +135,27 @@ Add Printing Let sig2_poly.
 
 
 
-    Polymorphic Definition proj1_sig_poly@{s s';i j} (A : Type@{s;i}) (P: A -> Type@{s';j}) (e:sig_poly P) :=
+    Polymorphic Definition proj1_sig_poly@{s s';i j} {A : Type@{s;i}} {P: A -> Type@{s';j}} (e:sig_poly P) :=
     match e with
     | exist_poly _ a b => a
     end.
 
-    Polymorphic Definition proj2_sig_poly@{s s';i j} (A : Type@{s;i}) (P: A -> Type@{s';j}) (e:sig_poly P) :=
+    Polymorphic Definition proj2_sig_poly@{s s';i j} {A : Type@{s;i}} {P: A -> Type@{s';j}} (e:sig_poly P) :=
     match e return P (proj1_sig_poly e) with
     | exist_poly _ a b => b
     end. 
 
 
 
-Abbreviation proj1_sig := proj1_sig_poly@{Type Prop;_ _}.
-Abbreviation proj2_sig :=proj2_sig_poly@{Type Prop;_ _}.
-Abbreviation projT2 :=proj2_sig_poly@{Type Type;_ _}.
-Abbreviation projT1 :=proj1_sig_poly@{Type Type;_ _ }.
+Polymorphic Definition proj1_sig@{u v} := @proj1_sig_poly@{Type Prop;u v}.
+Polymorphic Definition proj2_sig@{u v} := @proj2_sig_poly@{Type Prop;u v}.
+Polymorphic Definition projT2@{u v} := @proj2_sig_poly@{Type Type;u v}.
+Polymorphic Definition projT1@{u v} := @proj1_sig_poly@{Type Type;u v }.
   
-Register proj1_sig_poly as core.sig.proj1.
-Register proj2_sig_poly as core.sig.proj2.
-Register proj1_sig_poly as core.sigT.proj1.
-Register proj2_sig_poly as core.sigT.proj2.
+Register proj1_sig as core.sig.proj1.
+Register proj2_sig as core.sig.proj2.
+Register projT1 as core.sigT.proj1.
+Register projT2 as core.sigT.proj2.
 
 
 
@@ -333,7 +330,7 @@ Section sigT.
 
   (** Equality of [sigT] is itself a [sigT] (forwards-reasoning version) *)
   Definition eq_existT_uncurried {A : Type} {P : A -> Type} {u1 v1 : A} {u2 : P u1} {v2 : P v1}
-             (pq : sigP (fun (p : u1 = v1) =>rew p in u2 = v2 ))
+             (pq : { p : u1 = v1 & rew p in u2 = v2 })
     : (u1; u2) = (v1; v2).
   Proof.
     destruct pq as [p q].
@@ -343,7 +340,7 @@ Section sigT.
 
   (** Equality of [sigT] is itself a [sigT] (backwards-reasoning version) *)
   Definition eq_sigT_uncurried {A : Type} {P : A -> Type} (u v : { a : A & P a })
-             (pq : sigP (fun (p : u.1 = v.1) =>rew p in u.2 = v.2 ))
+             (pq : { p : u.1 = v.1 & rew p in u.2 = v.2 })
     : u = v.
   Proof.
     destruct u as [u1 u2], v as [v1 v2]; simpl in *.
@@ -386,7 +383,7 @@ Section sigT.
   Definition eq_sigT {A : Type} {P : A -> Type} (u v : { a : A & P a })
              (p : u.1 = v.1) (q : rew p in u.2 = v.2)
     : u = v
-    := eq_sigT_uncurried u v (existP _ p ((fun (x: u.1 = v.1) => q) p)).
+    := eq_sigT_uncurried u v (existT _ p q).
 
   (** In order to have a performant [inversion_sigma], we define
       specialized versions for when we have constructors on one or
@@ -410,9 +407,15 @@ Section sigT.
       but for simplicity, we don't. *)
   Definition eq_sigT_uncurried_iff {A P}
              (u v : { a : A & P a }) 
-    : u = v <-> sigP (fun (p : u.1 = v.1) =>rew p in u.2 = v.2 ).
+    : u = v <-> { p : u.1 = v.1 & rew p in u.2 = v.2 }.
   Proof.
-    split; [ intro; subst; exists eq_refl; reflexivity | apply eq_sigT_uncurried ].
+    split. 
+    -intro; subst; exists eq_refl; reflexivity .
+    -destruct u as [u1 u2], v as [v1 v2]. simpl in *.
+    intros pq.
+    destruct pq as [p q].
+    destruct q; simpl in *.
+    destruct p; reflexivity.
   Defined.
 
   (** Induction principle for [@eq (sigT _)] *)
@@ -493,7 +496,7 @@ Section sig.
 
   (** Equality of [sig] is itself a [sig] (forwards-reasoning version) *)
   Definition eq_exist_uncurried {A : Type} {P : A -> Prop} {u1 v1 : A} {u2 : P u1} {v2 : P v1}
-             (pq :sigP (fun (p : u1 = v1  ) => rew p in u2 = v2) )
+      (pq : { p : u1 = v1 | rew p in u2 = v2 })
     : exist _ u1 u2 = exist _ v1 v2.
   Proof.
     destruct pq as [p q].
@@ -503,7 +506,7 @@ Section sig.
 
   (** Equality of [sig] is itself a [sig] (backwards-reasoning version) *)
   Definition eq_sig_uncurried {A : Type} {P : A -> Prop} (u v : { a : A | P a })
-             (pq : sigP (fun (p : proj1_sig u = proj1_sig v ) => rew p in proj2_sig u = proj2_sig v))
+             (pq : { p : proj1_sig u = proj1_sig v | rew p in proj2_sig u = proj2_sig v })
     : u = v.
   Proof.
     destruct u as [u1 u2], v as [v1 v2]; simpl in *.
@@ -520,7 +523,7 @@ Section sig.
   Definition eq_sig {A : Type} {P : A -> Prop} (u v : { a : A | P a })
              (p : proj1_sig u = proj1_sig v) (q : rew p in proj2_sig u = proj2_sig v)
     : u = v
-    := eq_sig_uncurried u v (existP _ p ((fun x  => q) p)).
+    := eq_sig_uncurried u v (exist _ p q).
 
   (** In order to have a performant [inversion_sigma], we define
       specialized versions for when we have constructors on one or
@@ -579,9 +582,15 @@ Section sig.
       but for simplicity, we don't. *)
   Definition eq_sig_uncurried_iff {A} {P : A -> Prop}
              (u v : { a : A | P a })
-    : u = v <-> sigP (fun (p : proj1_sig u = proj1_sig v ) => rew p in proj2_sig u = proj2_sig v).
+    : u = v <-> { p : proj1_sig u = proj1_sig v | rew p in proj2_sig u = proj2_sig v }.
   Proof.
-    split; [ intro; subst; exists eq_refl; reflexivity | apply eq_sig_uncurried ].
+    split.
+    -  intro; subst; exists eq_refl; reflexivity .
+    -destruct u as [u1 u2], v as [v1 v2]. simpl in *.
+    intros pq.
+    destruct pq as [p q].
+    destruct q; simpl in *.
+    destruct p; reflexivity.
   Defined.
 
   (** Equivalence of equality of [sig] involving hProps with equality of the first components *)
@@ -601,7 +610,6 @@ Section sig.
   Defined.
 End sig.
 Global Arguments eq_exist_curried A P _ _ _ _ !p !q / .
-
 
 (** Equality for [sigT2] *)
 Section sigT2.
@@ -630,7 +638,8 @@ Section sigT2.
   (** Equality of [sigT2] is itself a [sigT2] (forwards-reasoning version) *)
   Definition eq_existT2_uncurried {A : Type} {P Q : A -> Type}
              {u1 v1 : A} {u2 : P u1} {v2 : P v1} {u3 : Q u1} {v3 : Q v1}
-             (pqr : sigP2 (fun (p : u1 = v1 )=>rew p in u2 = v2) (fun p' =>rew p' in u3 = v3) )
+              (pqr : { p : u1 = v1
+                    & rew p in u2 = v2 & rew p in u3 = v3 })
     : existT2 _ _ u1 u2 u3 = existT2 _ _ v1 v2 v3.
   Proof.
     destruct pqr as [p q r].
@@ -640,7 +649,8 @@ Section sigT2.
 
   (** Equality of [sigT2] is itself a [sigT2] (backwards-reasoning version) *)
   Definition eq_sigT2_uncurried {A : Type} {P Q : A -> Type} (u v : { a : A & P a & Q a })
-             (pqr : sigP2 (fun (p : u.1 = v.1 )=>rew p in u.2 = v.2) (fun p' =>rew p' in u.3 = v.3) )
+             (pqr : { p : u.1 = v.1
+                    & rew p in u.2 = v.2 & rew p in u.3 = v.3 })
     : u = v.
   Proof.
     destruct u as [u1 u2 u3], v as [v1 v2 v3]; simpl in *.
@@ -659,7 +669,7 @@ Section sigT2.
              (q : rew p in u.2 = v.2)
              (r : rew p in u.3 = v.3)
     : u = v
-    := eq_sigT2_uncurried u v (existP2 _ _ p ((fun p' => q) p) ((fun p'' =>r) p)).
+    := eq_sigT2_uncurried u v (existT2 _ _ p q r).
 
   (** In order to have a performant [inversion_sigma], we define
       specialized versions for when we have constructors on one or
@@ -684,10 +694,16 @@ Section sigT2.
   Definition eq_sigT2_uncurried_iff {A P Q}
              (u v : { a : A & P a & Q a })
     : u = v
-      <-> sigP2 (fun (p : u.1 = v.1 )=>rew p in u.2 = v.2) 
-      (fun p' =>rew p' in u.3 = v.3) .
+      <-> { p : u.1 = v.1
+          & rew p in u.2 = v.2 & rew p in u.3 = v.3 }.
   Proof.
-    split; [ intro; subst; exists eq_refl; reflexivity | apply eq_sigT2_uncurried ].
+    split. 
+    -intro; subst; exists eq_refl; reflexivity.
+    -destruct u as [u1 u2 u3], v as [v1 v2 v3]; simpl in *.
+    intros pqr.
+    destruct pqr as [p q r].
+    destruct r, q, p; simpl.
+    reflexivity. 
   Defined.
 
   (** Induction principle for [@eq (sigT2 _ _)] *)
@@ -785,8 +801,8 @@ Section sig2.
   (** Equality of [sig2] is itself a [sig2] (fowards-reasoning version) *)
   Definition eq_exist2_uncurried {A} {P Q : A -> Prop}
              {u1 v1 : A} {u2 : P u1} {v2 : P v1} {u3 : Q u1} {v3 : Q v1}
-             (pqr : sigP2 (fun (p : u1 = v1)=>rew p in u2 = v2) 
-             (fun p' =>rew p' in u3 = v3))
+             (pqr : { p : u1 = v1
+                    | rew p in u2 = v2 & rew p in u3 = v3 })
     : exist2 _ _ u1 u2 u3 = exist2 _ _ v1 v2 v3.
   Proof.
     destruct pqr as [p q r].
@@ -796,8 +812,8 @@ Section sig2.
 
   (** Equality of [sig2] is itself a [sig2] (backwards-reasoning version) *)
   Definition eq_sig2_uncurried {A} {P Q : A -> Prop} (u v : { a : A | P a & Q a })
-             (pqr : sigP2 (fun (p : proj1_sig u = proj1_sig v )=>rew p in proj2_sig u = proj2_sig v) 
-                        (fun p' =>rew p' in proj3_sig u = proj3_sig v))
+             (pqr : { p : proj1_sig u = proj1_sig v
+                    | rew p in proj2_sig u = proj2_sig v & rew p in proj3_sig u = proj3_sig v })
     : u = v.
   Proof.
     destruct u as [u1 u2 u3], v as [v1 v2 v3]; simpl in *.
@@ -816,7 +832,7 @@ Section sig2.
              (q : rew p in proj2_sig u = proj2_sig v)
              (r : rew p in proj3_sig u = proj3_sig v)
     : u = v
-    := eq_sig2_uncurried u v (existP2 _ _ p ((fun x =>q)p) ((fun y=>r) p)).
+    := eq_sig2_uncurried u v (exist2 _ _ p q r).
 
   (** In order to have a performant [inversion_sigma], we define
       specialized versions for when we have constructors on one or
@@ -841,10 +857,16 @@ Section sig2.
   Definition eq_sig2_uncurried_iff {A P Q}
              (u v : { a : A | P a & Q a })
     : u = v
-      <-> sigP2 (fun (p : proj1_sig u = proj1_sig v )=>rew p in proj2_sig u = proj2_sig v)
-       (fun p' =>rew p' in proj3_sig u = proj3_sig v) .
+      <-> { p : proj1_sig u = proj1_sig v
+          | rew p in proj2_sig u = proj2_sig v & rew p in proj3_sig u = proj3_sig v }.
   Proof.
-    split; [ intro; subst; exists eq_refl; reflexivity | apply eq_sig2_uncurried ].
+    split.
+    - intro; subst; exists eq_refl; reflexivity.
+    -destruct u as [u1 u2 u3], v as [v1 v2 v3]; simpl in *.
+    intros pqr.
+    destruct pqr as [p q r].
+    destruct r, q, p; simpl.
+    reflexivity.  
   Defined.
 
   (** Induction principle for [@eq (sig2 _ _)] *)
@@ -948,15 +970,7 @@ Arguments inright {A B} _ , A [B] _.
 (* Unset Universe Polymorphism. *)
 
 (** Various forms of the axiom of choice for specifications *)
-Section ajout_simon.
 
-  Polymorphic Definition proj1_poly@{s s'; i j} (A : Type@{s;i}) (P : A->Type@{s';j}) (x: sig_poly P) :A :=
-    match x with
-    | exist_poly _ a _ => a
-    end.
-  Definition projT1'' := proj1_poly@{Type Type ; Set Set}.
-  Definition proj1_sig' := proj1_poly@{Type Prop ; Set _}.
-End ajout_simon.
 
 
 Section Choice_lemmas.
@@ -966,19 +980,21 @@ Section Choice_lemmas.
   Variable R' : S -> S' -> Set.
   Variables R1 R2 : S -> Prop.
 
+Set Printing Universes.
   Lemma Choice :
    (forall x:S, {y:S' | R x y}) -> {f:S -> S' | forall z:S, R z (f z)}.
   Proof.
    intro H.
-   exists (fun z => proj1_sig' (H z)).
+   exists (fun z => proj1_sig (H z)).
    intro z; destruct (H z); assumption.
   Defined.
+  
 
   Lemma Choice2 :
    (forall x:S, {y:S' & R' x y}) -> {f:S -> S' & forall z:S, R' z (f z)}.
   Proof.
     intro H.
-    exists (fun z => projT1'' (H z)).
+    exists (fun z => projT1 (H z)).
     intro z; destruct (H z); assumption.
   Defined.
 
