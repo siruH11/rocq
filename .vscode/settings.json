@@ -1,0 +1,10 @@
+{   "coqtop.binPath": "/home/simon/Documents/STAGE_NANTES/new_rocq/rocq/_build/install/default/bin/",
+    "coqtop.args": [
+//        "-bt",
+        "-coqlib","/home/simon/Documents/STAGE_NANTES/new_rocq/rocq/_build/install/default/lib/coq/",
+        "-R" , "/home/simon/Documents/STAGE_NANTES/new_rocq/rocq/_build_ci/stdlib/theories/", "Stdlib",
+        
+    ],
+    "coqtop.coqidetopExe": "coqidetop.opt",
+    "coqtop.coqtopExe": "coqidetop"
+}
